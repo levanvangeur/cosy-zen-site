@@ -41,6 +41,7 @@
     included: (d, alt) => included((d.welcome || {}).included, alt),
     booking: (d) => bookingSection(d.meta),
     fridge: (d, alt) => fridge(d.fridge, alt),
+    payments: (d, alt) => payments(d.deposit, d.exceptional, alt),
     welcome: (d, alt) => welcome(d.welcome, alt),
     comfort: (d, alt) => comfort(d.comfort, alt),
     rules: (d, alt) => rules(d.rules, alt),
@@ -57,7 +58,7 @@
   };
 
   // Ordre par défaut si data.sectionOrder est absent ou incomplet.
-  const DEFAULT_ORDER = ['booking', 'practical', 'included', 'fridge', 'welcome', 'comfort', 'rules', 'departure',
+  const DEFAULT_ORDER = ['booking', 'practical', 'included', 'fridge', 'payments', 'welcome', 'comfort', 'rules', 'departure',
     'discover', 'eat', 'drinks', 'services', 'shops', 'escapes',
     'numbers', 'reviews', 'goodbye'];
 
@@ -65,6 +66,7 @@
   const NAV_LABELS = {
     practical: ['pratique', 'Pratique'],
     fridge: ['frigo', 'Boissons & snacks'],
+    payments: ['paiements', 'Paiements'],
     comfort: ['logement', 'Le logement'],
     rules: ['regles', 'Règles'],
     departure: ['depart', 'Avant le départ'],
@@ -552,6 +554,23 @@
         <div class="fr-cta-wrap"><a class="fr-btn" href="frigo.html">Ouvrir le frigo</a></div>
         <p class="fr-note">Une empreinte de carte bancaire suffit : rien n'est débité maintenant, seule votre consommation l'est à la fin de votre séjour.</p>
       </div>`, alt);
+  }
+
+  // Paiements : dépôt de garantie (empreinte) + paiement exceptionnel (montant libre). Voir caution.html / paiement.html
+  function payments(dep, exc, alt) {
+    const depOn = dep && dep.enabled !== false;
+    const excOn = exc && exc.enabled !== false;
+    if (!depOn && !excOn) return '';
+    const cards = [];
+    if (depOn) cards.push(`<div class="pm-card reveal">
+      <h3>Dépôt de garantie</h3>
+      <p>${esc(dep.cardText || 'Laissez une empreinte de carte en garantie : aucun montant n\'est débité, et un contrat vous est envoyé par email.')}</p>
+      <div class="pm-cta"><a class="el-btn pm-deposit" href="caution.html">Laisser une caution</a></div></div>`);
+    if (excOn) cards.push(`<div class="pm-card reveal">
+      <h3>Paiement exceptionnel</h3>
+      <p>${esc(exc.cardText || 'Réglez en ligne un montant convenu ensemble (prestation ou service particulier).')}</p>
+      <div class="pm-cta"><a class="el-btn pm-pay" href="paiement.html">Payer un montant</a></div></div>`);
+    return section('paiements', 'Régler en ligne', 'Paiements', `<div class="pm-grid">${cards.join('')}</div>`, alt);
   }
 
   function section(id, kicker, title, inner, extra) {

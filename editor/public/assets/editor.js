@@ -16,6 +16,7 @@
     practical: 'Infos pratiques',
     included: 'Tout est inclus',
     fridge: 'Boissons et snacks',
+    payments: 'Paiements (caution & exceptionnel)',
     welcome: 'Mot de bienvenue',
     comfort: 'Le logement',
     rules: 'Règles',
@@ -30,7 +31,7 @@
     reviews: 'Avis des voyageurs',
     goodbye: 'Au revoir',
   };
-  const DEFAULT_ORDER = ['booking', 'practical', 'included', 'fridge', 'welcome', 'comfort', 'rules', 'departure',
+  const DEFAULT_ORDER = ['booking', 'practical', 'included', 'fridge', 'payments', 'welcome', 'comfort', 'rules', 'departure',
     'discover', 'eat', 'drinks', 'services', 'shops', 'escapes',
     'numbers', 'reviews', 'goodbye'];
 
@@ -378,6 +379,40 @@
           g.appendChild(fieldText(e, 'title', 'Titre', { ph: 'Besoin de plus de temps ?' }));
           g.appendChild(fieldText(e, 'intro', 'Texte d\'introduction (laisser vide = texte automatique)', { textarea: true }));
           return g; })()));
+        return f;
+      }],
+      ['payments', 'Paiements (caution & exceptionnel)', () => {
+        const dep = d.deposit || (d.deposit = { enabled: true, amounts: [300, 600, 1200, 2400], intro: '', cardText: '' });
+        const exc = d.exceptional || (d.exceptional = { enabled: true, maxAmount: 2000, intro: '', cardText: '' });
+        if (!Array.isArray(dep.amounts)) dep.amounts = [300, 600, 1200, 2400];
+        const f = elh('div');
+        f.appendChild(elh('p', 'subtle', 'Deux boutons dans la section « Paiements ». Dépôt de garantie : le voyageur laisse une empreinte de carte (aucun débit) et reçoit un contrat par email ; vous débitez en cas de dégât depuis l\'administration. Paiement exceptionnel : le voyageur règle un montant convenu avec vous (plafonné). Les emails et le contrat partent dès que RESEND_API_KEY (ou le SMTP) est configuré.'));
+
+        const mkToggle = (obj, label) => { const w = elh('div', 'field'); const l = elh('label', null, label); const cb = elh('input'); cb.type = 'checkbox'; cb.checked = obj.enabled !== false; cb.addEventListener('change', () => { obj.enabled = cb.checked; scheduleSave(); }); l.prepend(cb); w.appendChild(l); return w; };
+
+        // Dépôt de garantie
+        f.appendChild(card('Dépôt de garantie', (() => {
+          const g = elh('div');
+          g.appendChild(mkToggle(dep, 'Proposer le dépôt de garantie'));
+          const amt = elh('div', 'field');
+          amt.appendChild(elh('label', null, 'Montants proposés, en € (séparés par des virgules)'));
+          const inp = elh('input'); inp.type = 'text'; inp.value = dep.amounts.join(', ');
+          inp.addEventListener('input', () => { dep.amounts = inp.value.split(',').map((s) => parseInt(String(s).replace(/[^0-9]/g, ''), 10)).filter((n) => n > 0); scheduleSave(); });
+          amt.appendChild(inp); g.appendChild(amt);
+          g.appendChild(fieldText(dep, 'intro', 'Texte d\'introduction (page caution)', { textarea: true }));
+          g.appendChild(fieldText(dep, 'cardText', 'Texte sous le bouton (livret)', { textarea: true }));
+          return g;
+        })()));
+
+        // Paiement exceptionnel
+        f.appendChild(card('Paiement exceptionnel', (() => {
+          const g = elh('div');
+          g.appendChild(mkToggle(exc, 'Proposer le paiement exceptionnel'));
+          g.appendChild(fieldText(exc, 'maxAmount', 'Plafond du montant, en € (ex. 2000)', { number: true }));
+          g.appendChild(fieldText(exc, 'intro', 'Texte d\'introduction (page paiement)', { textarea: true }));
+          g.appendChild(fieldText(exc, 'cardText', 'Texte sous le bouton (livret)', { textarea: true }));
+          return g;
+        })()));
         return f;
       }],
       ['stayServices', 'Services du séjour (ménage, draps)', () => {

@@ -751,6 +751,7 @@
     "departure",
     "rules",
     "fridge",
+    "payments",
     "comfort",
     "eat",
     "drinks",
@@ -873,5 +874,24 @@
       "images/banner/5.jpg",
       "images/banner/6.jpg"
     ]
+  },
+  "deposit": {
+    "enabled": true,
+    "amounts": [
+      300,
+      600,
+      1200,
+      2400
+    ],
+    "intro": "Pour la durée de votre séjour, une empreinte de carte est enregistrée en garantie. Aucun montant n'est débité : la carte ne sera prélevée qu'en cas de dégradation constatée, à hauteur du préjudice réel.",
+    "cardText": "Laissez une empreinte de carte en garantie : aucun montant n'est débité, et un contrat vous est envoyé par email.",
+    "notifyEmail": "bpf.immo71@gmail.com"
+  },
+  "exceptional": {
+    "enabled": true,
+    "maxAmount": 2000,
+    "intro": "Réglez ici un montant convenu avec nous (prestation supplémentaire, service particulier…). Le montant est celui que nous avons fixé ensemble.",
+    "cardText": "Réglez en ligne un montant convenu ensemble (prestation ou service particulier).",
+    "notifyEmail": "bpf.immo71@gmail.com"
   }
 }

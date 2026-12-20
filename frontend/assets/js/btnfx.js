@@ -11,6 +11,8 @@
     frigo: '<span class="fx fx-snow a"></span><span class="fx fx-snow b"></span>',
     menage: pop(24, 8, 14, 0) + pop(70, 28, 10, .9) + pop(130, 4, 12, 1.7) + pop(200, 30, 16, .5) + pop(250, 6, 12, 1.3) + pop(292, 28, 10, 2.1),
     linge: zz('z', 30, 16, 0) + zz('Z', 48, 22, 1) + zz('z', 250, 16, 2) + zz('Z', 268, 24, 3),
+    deposit: '<span class="fx fx-ring"></span><span class="fx fx-ring r2"></span>',
+    pay: pop(30, 10, 13, 0) + pop(96, 28, 10, .8) + pop(170, 6, 14, 1.6) + pop(240, 30, 11, .4) + pop(300, 12, 12, 1.2),
   };
 
   function kindOf(b) {
@@ -18,6 +20,8 @@
     if (b.hasAttribute('data-keybox-btn')) return 'keybox';
     if (b.classList.contains('hero-cta') || b.classList.contains('nav-cta')) return 'reserve';
     if (b.classList.contains('fr-btn')) return 'frigo';
+    if (b.classList.contains('pm-deposit')) return 'deposit';
+    if (b.classList.contains('pm-pay')) return 'pay';
     if (/type=arrivee$/.test(href)) return 'arrivee';
     if (/type=depart$/.test(href)) return 'depart';
     if (/type=menage$/.test(href)) return 'menage';

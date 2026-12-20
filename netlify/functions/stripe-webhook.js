@@ -32,9 +32,20 @@ exports.handler = async (event) => {
   if (evt.type !== 'checkout.session.completed') return { statusCode: 200, body: 'ignoré' };
   const s = evt.data.object;
   const m = s.metadata || {};
+
+  // Caution : finalisation (contrat PDF + emails + enregistrement) déléguée à l'admin, idempotente.
+  if (m.kind === 'deposit' && s.mode === 'setup' && s.status === 'complete') {
+    try {
+      const r = await fetch(`https://admin.logementsparay.fr/.netlify/functions/deposit-finalize?apt=${encodeURIComponent(m.apartment_slug || '')}&sid=${encodeURIComponent(s.id)}`);
+      if (!r.ok) throw new Error('finalize ' + r.status);
+    } catch (e) { console.error('finalize caution :', e.message); return { statusCode: 500, body: 'retry' }; } // Stripe réessaiera
+    return { statusCode: 200, body: 'caution ok' };
+  }
+
   const isFridge = m.kind === 'fridge' && s.mode === 'setup' && s.status === 'complete';
   const isStay = (m.kind === 'menage' || m.kind === 'linge') && s.payment_status === 'paid';
-  if (!isFridge && !isStay && (m.kind !== 'early_late' || s.payment_status !== 'paid')) return { statusCode: 200, body: 'ignoré' };
+  const isExceptional = m.kind === 'exceptional' && s.payment_status === 'paid';
+  if (!isFridge && !isStay && !isExceptional && (m.kind !== 'early_late' || s.payment_status !== 'paid')) return { statusCode: 200, body: 'ignoré' };
 
   // Destinataire depuis le contenu publié du livret
   let to = process.env.NOTIFY_EMAIL || '';
@@ -83,6 +94,13 @@ exports.handler = async (event) => {
     if (m.note) rows.push(['Précision', m.note]);
     rows.push(['Montant payé', amount.toLocaleString('fr-FR') + ' €']);
     foot = 'Paiement déjà encaissé. En cas d\'impossibilité, remboursez le client depuis Stripe.';
+  }
+  if (isExceptional) {
+    title = 'Paiement exceptionnel'; subject = `Paiement exceptionnel — ${m.apartment} — ${m.guest}`;
+    rows.length = 0;
+    rows.push(['Logement', m.apartment], ['Client', m.guest], ['Email', email], ['Montant payé', amount.toLocaleString('fr-FR') + ' €']);
+    if (m.motif) rows.push(['Motif', m.motif]);
+    foot = 'Paiement déjà encaissé. En cas d\'erreur, remboursez le client depuis Stripe.';
   }
   const html = `<div style="font-family:Arial,sans-serif;max-width:520px;margin:auto;color:#5B4B37">
     <h2 style="font-weight:500">${esc(title)} — ${esc(m.apartment)}</h2>

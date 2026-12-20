@@ -1,0 +1,72 @@
+/* Dépôt de garantie & paiement exceptionnel — complète horaires.css / frigo.css */
+
+/* Choix du montant de caution */
+.dep-amounts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 6px 0 4px; }
+.dep-amount {
+  border: 1.5px solid var(--border, #E4DFD5); background: #fff; border-radius: 14px;
+  padding: 16px 12px; cursor: pointer; text-align: center; transition: border-color .15s, background .15s, transform .1s;
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.6rem; color: var(--ink, #5B4B37);
+}
+.dep-amount:hover { border-color: var(--gold-light, #C2B393); }
+.dep-amount.on { border-color: var(--gold, #9B8663); background: rgba(155,134,99,.08); box-shadow: inset 0 0 0 1px var(--gold, #9B8663); }
+.dep-amount small { display: block; font-family: 'Jost', sans-serif; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft, #8A7C64); margin-top: 2px; }
+
+/* Montant libre (paiement exceptionnel) */
+.pay-amount-wrap { position: relative; }
+.pay-amount-wrap input { font-size: 1.6rem; font-family: 'Cormorant Garamond', Georgia, serif; }
+.pay-cap { font-size: .8rem; color: var(--ink-soft, #8A7C64); margin-top: 4px; }
+
+/* Étapes / rappel empreinte (réutilise fr-steps de frigo.css si présent, sinon ce repli) */
+.pm-reassure { display: flex; gap: 10px; align-items: flex-start; background: rgba(155,134,99,.06);
+  border: 1px solid var(--border, #E4DFD5); border-radius: 12px; padding: 12px 14px; margin: 14px 0; font-size: .92rem; color: var(--ink-soft, #8A7C64); }
+.pm-reassure b { color: var(--ink, #5B4B37); }
+
+/* Lien de téléchargement du contrat */
+.dep-dl { display: inline-block; text-decoration: none; margin-top: 6px; }
+
+/* Ligne à deux champs (dates) */
+.hz-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 480px) { .hz-two { grid-template-columns: 1fr; } }
+
+/* Section « Paiements » du livret (2 boutons) */
+.pm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+@media (max-width: 560px) { .pm-grid { grid-template-columns: 1fr; } }
+.pm-card { border: 1px solid var(--border, #E4DFD5); border-radius: 16px; padding: 20px; background: #fff; display: flex; flex-direction: column; }
+.pm-card h3 { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.5rem; color: var(--ink, #5B4B37); margin: 0 0 6px; }
+.pm-card p { font-size: .92rem; color: var(--ink-soft, #8A7C64); margin: 0 0 16px; flex: 1; }
+
+/* Boutons de la section « Paiements » : même famille que les autres boutons
+   animés (.el-btn), avec un thème propre. Dépôt = vert « sécurité », Paiement = or. */
+.pm-cta { margin-top: auto; }
+.pm-cta .el-btn { width: 100%; }
+
+.el-btn.pm-deposit, .el-btn.pm-pay {
+  background-size: 200% 100%; background-position: 0 0;
+  animation: ctaFlow 5s ease-in-out infinite, ctaFloat 3s ease-in-out infinite;
+}
+/* Dépôt de garantie : vert « coffre / sécurisé » + cadenas */
+.el-btn.pm-deposit, .el-btn.pm-deposit:hover {
+  background-image: linear-gradient(120deg, #4e9e7e, #2f7d63, #4e9e7e); --sh: rgba(47,125,99,.9);
+}
+/* Paiement exceptionnel : or chaud + carte */
+.el-btn.pm-pay, .el-btn.pm-pay:hover {
+  background-image: linear-gradient(120deg, #e0b457, #c2922f, #e0b457); --sh: rgba(194,146,47,.9);
+  animation-delay: .6s, 1.4s;
+}
+/* Icônes vectorielles (remplacent le ✦ par défaut) */
+.el-btn.pm-deposit::before, .el-btn.pm-pay::before {
+  content: ""; width: 1.1rem; height: 1.1rem; background: #fff; flex: none; text-shadow: none;
+}
+.el-btn.pm-deposit::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='10' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='10' width='16' height='10' rx='2'/%3E%3Cpath d='M8 10V7a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: lockPulse 3s ease-in-out infinite;
+}
+.el-btn.pm-pay::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.5'/%3E%3Cpath d='M2.5 9.5h19'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2.5' y='5' width='19' height='14' rx='2.5'/%3E%3Cpath d='M2.5 9.5h19'/%3E%3C/svg%3E") center / contain no-repeat;
+  animation: payTap 2.6s ease-in-out infinite;
+}
+@keyframes lockPulse { 0%,100% { transform: scale(.92); opacity: .8; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes payTap { 0%,70%,100% { transform: translateY(0) rotate(0); } 80% { transform: translateY(-2px) rotate(-6deg); } 90% { transform: translateY(0) rotate(4deg); } }
+@media (prefers-reduced-motion: reduce) { .el-btn.pm-deposit, .el-btn.pm-pay, .el-btn.pm-deposit::before, .el-btn.pm-pay::before { animation: none !important; } }
